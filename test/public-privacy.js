@@ -18,6 +18,7 @@ async function main() {
       assert.equal(doc.documentElement.lang,'th'); assert.equal(doc.querySelector('script'),null,'public notices cannot start auth, audio or AI sessions');
       assert.match(doc.title,/Panthorium Browser/);
       if (route.startsWith('/privacy')) {
+        assert.doesNotMatch(doc.body.textContent, /สิ้นสุดโปรโมชัน|ยกเลิกโปรโมชัน|29 พฤศจิกายน 2569 เวลา 14:00|30 พฤศจิกายน 2026/, 'campaign end notices belong on the package page');
         for(const policy of notice.policies) for(const [,body] of policy.sections) assert(doc.body.textContent.includes(body));
       } else {
         assert(doc.querySelector('a[href^="mailto:account@panthorium.net?subject="]'),'external deletion request without login');
