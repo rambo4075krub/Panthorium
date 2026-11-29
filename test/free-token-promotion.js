@@ -21,7 +21,7 @@ class Pool {
   }
 }
 (async () => {
-  const start = Date.parse('2026-10-17T17:00:00Z'), end = Date.parse('2026-11-30T17:00:00Z');
+  const start = Date.parse('2026-10-17T17:00:00Z'), end = Date.parse('2026-11-29T07:00:00Z');
   let now = start - 1;
   const pool = new Pool(), rights = new EntitlementService({ pool, now: () => now });
   await rights.consume('free', { textInputTokens: 5000 });
@@ -30,7 +30,7 @@ class Pool {
   let state = JSON.parse(JSON.stringify(await rights.state('free')));
   assert.equal(state.plan, 'free'); assert.equal(state.remaining.aiCredits, null);
   assert(catalog.hasQuota(state, 'textInputTokens')); assert(catalog.hasQuota(state, 'textOutputTokens'));
-  assert.equal(state.promotion.endsAt, '2026-12-01T00:00:00+07:00');
+  assert.equal(state.promotion.endsAt, '2026-11-29T14:00:00+07:00');
   pool.grants.push({ order_id: 'addon', user_id: 'free', snapshot: catalog.get('text-s'), used: {}, product_id: 'text-s' });
   await rights.consume('free', { textInputTokens: 10000000, textOutputTokens: 10000000 });
   assert.deepEqual(pool.grants[0].used, {}, 'promotion must preserve purchased add-ons');
@@ -50,7 +50,11 @@ class Pool {
   now = end - 1;
   await rights.consume('fresh', { textInputTokens: 10000000, textOutputTokens: 10000000 });
   assert.equal((await rights.state('fresh')).unlimited.length, 1);
+  const promoUsage = structuredClone(pool.free.get('fresh:2026-11'));
+  assert.match(catalog.displayDetails(catalog.get('free'), end - 1).at(-1), /29 พฤศจิกายน 2569.+14:00/);
   now = end;
+  assert.deepEqual(catalog.displayDetails(catalog.get('free'), end), catalog.get('free').details);
+  assert.deepEqual(pool.free.get('fresh:2026-11'), promoUsage, 'the mid-month cutoff preserves recorded promotional use');
   state = await rights.state('fresh'); assert.equal(state.promotion, null); assert.equal(state.remaining.aiCredits, 5000);
   await rights.consume('fresh', { textInputTokens: 5000 });
   await assert.rejects(rights.consume('fresh', { textOutputTokens: 1 }), /quota_exceeded/);
@@ -71,5 +75,5 @@ class Pool {
   const completion = await completeLive({ entitlements: rights, userId, connect: async () => { setImmediate(() => socket.emit('message', '{"setupComplete":{}}')); return socket; } });
   assert.equal(completion.text, 'hello');
   assert.equal(pool.free.get(userId + ':2026-10').promotion_textInputTokens, 1000000);
-  console.log('Free promotion: Bangkok boundaries, exhausted/new accounts, actual consumption, add-on preservation, paid limits, mixed rollback and December reset passed');
+  console.log('Free promotion: Bangkok boundaries, exhausted/new accounts, actual consumption, add-on preservation, paid limits, mixed rollback and the November 29 cutoff passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

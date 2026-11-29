@@ -22,10 +22,24 @@ async function main() {
     w.document.getElementById('windows').appendChild(win);
     w.OS.windows.set(id, { el: win });
   };
+  const cutoff = Date.parse('2026-11-29T14:00:00+07:00');
+  let clock = cutoff - 100, refresh;
+  const originalTimeout = w.setTimeout, originalNow = w.Date.now;
+  w.Date.now = () => clock;
+  w.setTimeout = (fn, delay, ...args) => {
+    if (delay === 100) { refresh = fn; return 0; }
+    return originalTimeout.call(w, fn, delay, ...args);
+  };
   w.eval(read('billing-catalog.js'));
   w.eval(read('billing-ui.js'));
   assert.equal(w.PanthoriumBilling.open(), true);
   const root = w.document.querySelector('[data-billing-root]');
+  assert.match(root.querySelector('.pb-card').textContent, /29 พฤศจิกายน 2569.+14:00/);
+  clock = cutoff;
+  refresh();
+  assert(root.querySelector('.pb-card').textContent.includes(catalog.get('free').details[0]));
+  assert(!root.querySelector('.pb-card').textContent.includes('ไม่จำกัด'));
+  w.setTimeout = originalTimeout; w.Date.now = originalNow;
   assert.equal(root.querySelectorAll('.pb-card').length, 4);
   assert.match(root.querySelector('[data-ai-service]').textContent, /ผู้ช่วย AI/);
   assert.match(root.querySelector('.pb-card').textContent, /โควต้า Sentinel AI ไม่จำกัด|ข้อความเข้าอย่างเดียวสูงสุด/);

@@ -38,9 +38,16 @@ async function main(){
     const free=randomUUID();await budget.reserve(free,'free-period',1000);
     now=Date.parse('2027-01-02T00:00:00+07:00');await budget.settle(free,'free-period',{textInputTokens:100},{final:true});
     assert.equal((await rights.state(free)).remaining.aiCredits,5000,'old-period refund cannot inflate the new monthly grant');
-    now=Date.parse('2026-11-18T12:00:00+07:00');const promotional=randomUUID();
-    await budget.reserve(promotional,'promotion',1000000);await budget.settle(promotional,'promotion',{textInputTokens:200},{final:true});
-    assert.equal((await rights.state(promotional)).remaining.aiCredits,null,'Nov 30 promotion remains unlimited');
+    now=Date.parse('2026-11-29T13:59:59.999+07:00');const promotional=randomUUID();
+    await budget.reserve(promotional,'promotion',1000000);
+    assert.equal((await rights.state(promotional)).remaining.aiCredits,null);
+    now+=1;
+    const normalFree=require('../billing-catalog').get('free').quotas.aiCredits;
+    await budget.settle(promotional,'promotion',{textInputTokens:200},{final:true});
+    assert.equal((await rights.state(promotional)).remaining.aiCredits,normalFree,'settling a promotional hold charges no regular credits');
+    await budget.reserve(promotional,'regular-after-cutoff',500);
+    await budget.settle(promotional,'regular-after-cutoff',{textInputTokens:200},{final:true});
+    assert.equal((await rights.state(promotional)).remaining.aiCredits,normalFree-200,'new work uses the regular allowance');
     console.log('Budget PostgreSQL: concurrent reservations, shared debit lock, durable holds, idempotent refund, overrun evidence, period rollover and promotion passed');
   }finally{if(pool)await pool.end();if(created)await admin.query(`DROP SCHEMA "${schema}" CASCADE`);await admin.end();}
 }

@@ -6,7 +6,7 @@ as maximum input-text tokens or one-fifth as many output-plus-thinking tokens.
 These are alternative uses of ONE budget, not separate input/output grants.
 Voice, image input, tool results and repeated context use the same budget.
 Existing paid snapshots retain their quantities and expiry. Free remains
-unlimited until 2026-12-01T00:00:00+07:00; afterwards its 5,000-unit trial
+unlimited until 2026-11-29T14:00:00+07:00. After that, its 5,000-unit trial
 uses a compact latest-question context, no tools, LOW thinking and a short
 answer. It is a minimal trial, not a promise of many chat turns.
 
