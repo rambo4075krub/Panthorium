@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "name": "openssl",
+  "version": "3.5.9",
+  "packageVersion": "3.5.9-r2",
+  "license": "Apache-2.0",
+  "source": {
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz",
+    "sha512": "c4c8136fd2c98d13bb85a57bfb0def25c906f47f1fe97675cd114594944eab957b5b81a3e0f48826e1a0f093afff5e83766b539d49768f6db68310fd678d7de6",
+    "gitCommit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+    "releaseTag": "openssl-3.5.9"
+  },
+  "distributionPatch": {
+    "file": "auxv.patch",
+    "sha256": "0b3a36c0f1b3d8e0adcf02c251374ce4d2578b0c9f4b88207bf85c5c1b58c7d8",
+    "url": "https://github.com/alpinelinux/aports/blob/3.23-stable/main/openssl/auxv.patch"
+  },
+  "patches": [
+    {
+      "cves": [
+        "CVE-2026-88823"
+      ],
+      "commit": "159e1de0c448d7b9f09ad768c8e141def4aa1eb4",
+      "url": "https://github.com/openssl/openssl/commit/159e1de0c448d7b9f09ad768c8e141def4aa1eb4",
+      "file": "openssl-159e1de0c448.patch",
+      "sha256": "060f165a167a60d5fb9a91dcd44491b10b05cb277a7309d06bc1cddc12bf83eb",
+      "patchedFiles": [
+        {
+          "path": "providers/implementations/ciphers/cipher_aes_gcm_siv.c",
+          "sha256": "1c9190d4dfbb2fd767c588376167358e7fd32b135aad0827b8d2cd6b78d69793"
+        },
+        {
+          "path": "providers/implementations/ciphers/cipher_aes_gcm_siv_hw.c",
+          "sha256": "d5ea349bd8c5d48634b3a6006f1a1ef233213564ee675ee2fce4faec824cc639"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-88822"
+      ],
+      "commit": "1a73dc590cbad62d6f0329ea4779eadaa8d8fd75",
+      "url": "https://github.com/openssl/openssl/commit/1a73dc590cbad62d6f0329ea4779eadaa8d8fd75",
+      "file": "openssl-1a73dc590cba.patch",
+      "sha256": "c4684eec781654fbcbd3ee4b54876a63abc826bf5e15f60883e46b09e6b18f4d",
+      "patchedFiles": [
+        {
+          "path": "crypto/bio/bss_dgram.c",
+          "sha256": "9b0e09c21fdc0ae8c253d1a7aed1114814090d83f92c1ae6e2d83a28c829cb64"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-107496"
+      ],
+      "commit": "a0051cfe699bf5a047bc1c4faef65f80f7987366",
+      "url": "https://github.com/openssl/openssl/commit/a0051cfe699bf5a047bc1c4faef65f80f7987366",
+      "file": "openssl-a0051cfe699b.patch",
+      "sha256": "82195df6f2fb62acb795044b66ec6c21c30d883a39b22f76e7bec8b4a616e668",
+      "patchedFiles": [
+        {
+          "path": "crypto/ec/ec_key.c",
+          "sha256": "72726357d1e33de2fdc28da42781bb489d4a87762ed308ce81e0c49feaaa82bb"
+        },
+        {
+          "path": "test/ectest.c",
+          "sha256": "404248bb6baaffa0ba1663cd21be5df7bd65e17c283591b29ab2664cc1ed6582"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-95692"
+      ],
+      "commit": "257a3427aa0ef8d9dd2ef5b3e2d1c021a221b116",
+      "url": "https://github.com/openssl/openssl/commit/257a3427aa0ef8d9dd2ef5b3e2d1c021a221b116",
+      "file": "openssl-257a3427aa0e.patch",
+      "sha256": "f0436c13b52b08079c35cd7a5d123a099e617813a7a5eac55cd06f85b92b26d7",
+      "patchedFiles": [
+        {
+          "path": "providers/implementations/ciphers/cipher_aes_gcm_siv.c",
+          "sha256": "62510edfb867c2c33b034ec7f1f04913551827441a0f156966bc857cc271c211"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-95691"
+      ],
+      "commit": "f6244675833e097c2429a40d1b206d95385bd42f",
+      "url": "https://github.com/openssl/openssl/commit/f6244675833e097c2429a40d1b206d95385bd42f",
+      "file": "openssl-f6244675833e.patch",
+      "sha256": "7d7870c832358fd44cb716d5fc965d25b925f5ada211a55740c497c60e5e8bdd",
+      "patchedFiles": [
+        {
+          "path": "include/internal/quic_strm_reas.h",
+          "sha256": "23cddd86dd8ed5246bca7f668197e73cec4a2653e476310a1d6a34ee243f4d1f"
+        },
+        {
+          "path": "ssl/quic/quic_rstream.c",
+          "sha256": "ca832c01b754e6556d0d29ee667616102870bb93be2c21e5845e461861b21c31"
+        },
+        {
+          "path": "ssl/quic/quic_strm_reas.c",
+          "sha256": "9ed4d3ab6508b79c04033ebb793c0fbcce5615e75323022de20bf2748f74c319"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-107493"
+      ],
+      "commit": "c8f6d04f8e6d40b1bf83334e4a2ec9daf5943a3d",
+      "url": "https://github.com/openssl/openssl/commit/c8f6d04f8e6d40b1bf83334e4a2ec9daf5943a3d",
+      "file": "openssl-c8f6d04f8e6d.patch",
+      "sha256": "8ddf5e35d9370d1cdaf79784600e10978b717068e4ea4cfa816f97d4b09ec9e1",
+      "patchedFiles": [
+        {
+          "path": "crypto/pem/pem_info.c",
+          "sha256": "25b5bdecc831e734fd3af3d8b1222883929a57f4f15fa44190c0e4f88376a475"
+        },
+        {
+          "path": "test/x509_check_cert_pkey_test.c",
+          "sha256": "fd7408c4e2fc6b87d5ce8c1b7c9264d16212cb855250b41445730fa5b6c059d2"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-35190"
+      ],
+      "commit": "9491b0d9cc7950af1f3dc89499bd5433b9cd4f43",
+      "url": "https://github.com/openssl/openssl/commit/9491b0d9cc7950af1f3dc89499bd5433b9cd4f43",
+      "file": "openssl-9491b0d9cc79.patch",
+      "sha256": "b18b0e4b7a082ef171fc8727eda633fb546f63f45551de5702c5052da20ab619",
+      "patchedFiles": [
+        {
+          "path": "ssl/statem/extensions_srvr.c",
+          "sha256": "004fb384e61fd3ca36d12c7d83baa29fa5ed42950ab727e3d19504f97f5606f6"
+        },
+        {
+          "path": "ssl/t1_lib.c",
+          "sha256": "3a5988443e2b6cd6aac52ab1438b5f211cab83864cbed90b32b0feba60ff5652"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-124709"
+      ],
+      "commit": "f3acb0a3328046741479482c51cec815839e1b05",
+      "url": "https://github.com/openssl/openssl/commit/f3acb0a3328046741479482c51cec815839e1b05",
+      "file": "openssl-f3acb0a33280.patch",
+      "sha256": "e4375afe671f3259f440da348f3f2ba3da79b61f5145669f5f965c09b923b89b",
+      "patchedFiles": [
+        {
+          "path": "ssl/quic/quic_stream_map.c",
+          "sha256": "7bceb5bdc408c3e5a46eb38944f5d16727b812e3e049dae6f2b2e4cdadce3616"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-121482"
+      ],
+      "commit": "468c287cf451a834b370b69ab321b8ffdfac23aa",
+      "url": "https://github.com/openssl/openssl/commit/468c287cf451a834b370b69ab321b8ffdfac23aa",
+      "file": "openssl-468c287cf451.patch",
+      "sha256": "c1cd7f81cb9599ed6b0463afd1f091d2698aff3e10633d906722cea39e9b42c9",
+      "patchedFiles": [
+        {
+          "path": "crypto/x509/x509_vfy.c",
+          "sha256": "1c825c2b2f17a1f6c47d3fba483fb4cae540d1dc29f6786f8f45d8f1940907bd",
+          "upstreamSha256": "b0d127f71a439bf83935fdbcdda3fdd5e38fa8cf66edfe493aa359d8820c087e"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-107494"
+      ],
+      "commit": "734c6cd7444bdbf589bfec917e47598c1b21ddd3",
+      "url": "https://github.com/openssl/openssl/commit/734c6cd7444bdbf589bfec917e47598c1b21ddd3",
+      "file": "openssl-734c6cd7444b.patch",
+      "sha256": "74b089fc3cb3e4bd169e87bc61bbed57a1d2524edcfc5b9fc1c5870b933f60d0",
+      "patchedFiles": [
+        {
+          "path": "include/internal/quic_channel.h",
+          "sha256": "3baf3cf15d701f818d08207824f2b9750c2976444a1d9d623192547a268fdc22"
+        },
+        {
+          "path": "ssl/quic/quic_channel.c",
+          "sha256": "f2d149fc745d3e0862d62ec94517c6558e7c813d0788e7862763d00a114e55a1",
+          "upstreamSha256": "726de1669c4e78af2f76be7a43c241458221a6c0368d0de3054513f0c12eaaca"
+        },
+        {
+          "path": "ssl/quic/quic_channel_local.h",
+          "sha256": "81e651ba367dcaa6c6a8582d66d315d69f9ad89e8221467fcf7bf25bc87b0346"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-84785"
+      ],
+      "commit": "7a14b6e410c881365881596231ea6f88e7d27c6e",
+      "url": "https://github.com/openssl/openssl/commit/7a14b6e410c881365881596231ea6f88e7d27c6e",
+      "file": "openssl-7a14b6e410c8.patch",
+      "sha256": "9a514184a3bce19ea0ee879e03278dd65c4fd46541dcc17865d26fbd20a405b8",
+      "patchedFiles": [
+        {
+          "path": "include/internal/quic_strm_reas.h",
+          "sha256": "418db989ae8e72d7d6a83c41c0844704d3e923fa003374bd0e0289ad7f0d87da"
+        },
+        {
+          "path": "ssl/quic/quic_strm_reas.c",
+          "sha256": "fc45e1dd59584c73b3b6cb27bae9939238d821f3fc13150984fdd674774b2d7d"
+        },
+        {
+          "path": "test/quic_stream_test.c",
+          "sha256": "e9ab3520db18ac0e2e1a017a50fceeb540a01d0f124ebc14aa5df830691c3357"
+        }
+      ]
+    },
+    {
+      "cves": [
+        "CVE-2026-84786"
+      ],
+      "commit": "1ad851363d5b8588b0d40edcc045fd633e93f0c2",
+      "url": "https://github.com/openssl/openssl/commit/1ad851363d5b8588b0d40edcc045fd633e93f0c2",
+      "file": "openssl-1ad851363d5b.patch",
+      "sha256": "4f1e1a73a70be64ad40aca4908eda5bc0eee969c7b17e33ce8f41d3f76e86002",
+      "patchedFiles": [
+        {
+          "path": "crypto/x509/x509_vfy.c",
+          "sha256": "0ef96f292f8fc84e01bc1486bcc9fc6cc52fd0b79930725aa24501fcd16eeccb",
+          "upstreamSha256": "d8615639ca482d3374d1873e53f7867ac929a0db71669f48882acbbf95290ad2"
+        }
+      ]
+    }
+  ],
+  "buildRecipe": {
+    "sha256": "f3ab3324b42592eccb7ee4e911ae927c44a09827b7d8fba47d1717ba439f21ea",
+    "sourceDateEpoch": 1790690700,
+    "tests": [
+      "make -j2 test",
+      "AES-GCM-SIV authentication and nonce regression"
+    ],
+    "regressionSha256": "0ba979bd81ea474e742258d26fe9a7dbc53ad719270bad9732a698457efedb35"
+  }
+}
