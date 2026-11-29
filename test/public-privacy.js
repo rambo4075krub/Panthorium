@@ -13,10 +13,12 @@ async function main() {
     for (const route of ['/privacy','/privacy/','/account-deletion','/account-deletion/']) {
       const res = await fetch(base+route); assert.equal(res.status,200);
       assert.match(res.headers.get('content-type'),/text\/html/); assert.equal(res.headers.get('set-cookie'),null);
-      assert.equal(res.headers.get('cache-control'),'no-store');
+      assert.equal(res.headers.get('cache-control'),'no-store, no-transform');
       const html = await res.text(); const dom = new JSDOM(html); const doc=dom.window.document;
       assert.equal(doc.documentElement.lang,'th'); assert.equal(doc.querySelector('script'),null,'public notices cannot start auth, audio or AI sessions');
       assert.match(doc.title,/Panthorium Browser/);
+      const contact=doc.querySelector('a[href="mailto:'+notice.contact+'"]');
+      assert.equal(contact?.textContent,notice.contact,'public contact works without JavaScript');
       if (route.startsWith('/privacy')) {
         assert.doesNotMatch(doc.body.textContent, /สิ้นสุดโปรโมชัน|ยกเลิกโปรโมชัน|29 พฤศจิกายน 2569 เวลา 14:00|30 พฤศจิกายน 2026/, 'campaign end notices belong on the package page');
         for(const policy of notice.policies) for(const [,body] of policy.sections) assert(doc.body.textContent.includes(body));
