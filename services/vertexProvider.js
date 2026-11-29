@@ -1,5 +1,6 @@
 let auth = null;
 async function callVertex(model, systemPrompt, history) {
+  if (process.env.PANTHORIUM_GEMINI_EXTENDED === '1') throw new Error('vertex_ai_disabled');
   if (!auth) {
     const { GoogleAuth } = require("google-auth-library");
     auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });

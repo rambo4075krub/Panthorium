@@ -13,6 +13,16 @@ function memoryBudget(limit=100000){
   return {entitlements:{state:async()=>({plan:limit===5000?'free':'life',remaining:{aiCredits:limit-held},unlimited:[]})},reservations:{init:async()=>{},reserve:async(u,id,n)=>{if(n>limit)throw new Error('quota_exceeded');held=n;},settle:async(u,id,usage,options={})=>{actual=pricedUsage(usage).credits;if(actual>held)throw new Error('provider_budget_exceeded');if(options.final){held=actual;final=true;}return{credits:actual};}},state:()=>({held,actual,final})};
 }
 async function main(){
+  for (const stage of ['staging', 'production']) {
+    const env = { PANTHORIUM_DEPLOY_STAGE: stage, PANTHORIUM_GEMINI_EXTENDED: '0', AI_PRIORITY: 'vertex' };
+    require('../services/aiModePolicy').enforceAiMode(env);
+    assert.equal(env.PANTHORIUM_GEMINI_EXTENDED, '1');
+    assert.equal(env.AI_PRIORITY, 'gemini-live');
+  }
+  const pm = new (require('../services/providerManager').ProviderManager)();
+  await assert.rejects(pm.vertexAccessToken(), /vertex_ai_disabled/);
+  await assert.rejects(require('../services/vertexProvider').callVertex(), /vertex_ai_disabled/);
+
   const usage=normalizeExtendedUsage(report);assert.equal(usage.unclassifiedInputTokens,111);assert.equal(pricedUsage(usage).credits,4715);
   const acc=new ExtendedUsageAccumulator();acc.add({usageMetadata:report});acc.add({usageMetadata:report});let x=acc.add({serverContent:idle});assert.equal(pricedUsage(x.usage).credits,4715,'repeat snapshot within an utterance is not added');
   acc.add({usageMetadata:report});x=acc.add({serverContent:idle});assert.equal(pricedUsage(x.usage).credits,9430,'new utterance rebills context, including an identical prompt');
