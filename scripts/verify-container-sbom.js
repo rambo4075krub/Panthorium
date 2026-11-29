@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const provenanceFields = ['schemaVersion', 'name', 'version', 'license', 'purl', 'cpe', 'source', 'patches', 'configure'];
+const provenanceFields = ['schemaVersion', 'name', 'version', 'license', 'purl', 'cpe', 'source', 'patches', 'configure', 'excludedComponents'];
 
 // Enrich the complete image inventory; never replace or filter its packages.
 // The upstream version/CPE stays intact even when a patch was backported.
@@ -28,7 +28,7 @@ function enrichSbom(sbom, manifest, lock, binaries, image, profile = 'backend') 
   }
   assert.equal(manifest.schemaVersion, 1);
   assert.equal(manifest.name, 'ffmpeg');
-  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  assert.match(manifest.version, /^\d+\.\d+(?:\.\d+)?$/);
   assert.equal(manifest.purl, `pkg:generic/ffmpeg@${manifest.version}`);
   assert.equal(manifest.cpe, `cpe:2.3:a:ffmpeg:ffmpeg:${manifest.version}:*:*:*:*:*:*:*`);
   assert.match(manifest.source.sha256, /^[a-f0-9]{64}$/);
@@ -77,6 +77,7 @@ function enrichSbom(sbom, manifest, lock, binaries, image, profile = 'backend') 
       source: manifest.source,
       patches: manifest.patches,
       configure: manifest.configure,
+      compilation: manifest.compilation,
       binaries: verifiedBinaries,
       artifactId: id,
       artifactPurl,

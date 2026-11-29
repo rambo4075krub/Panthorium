@@ -1,33 +1,19 @@
 {
   "schemaVersion": 1,
   "name": "ffmpeg",
-  "version": "9.0.2",
+  "version": "9.1",
   "license": "LGPL-2.1-or-later",
-  "purl": "pkg:generic/ffmpeg@9.0.2",
-  "cpe": "cpe:2.3:a:ffmpeg:ffmpeg:9.0.2:*:*:*:*:*:*:*",
+  "purl": "pkg:generic/ffmpeg@9.1",
+  "cpe": "cpe:2.3:a:ffmpeg:ffmpeg:9.1:*:*:*:*:*:*:*",
   "source": {
-    "url": "https://github.com/FFmpeg/FFmpeg/archive/946fcce07b6dcd0331c8cc609192aeff5e1924f8.tar.gz",
-    "sha256": "0aa2b1de2a5698b20a23e93d539a9a8e82ca0117496c5bdf05d198805f42bb3b",
-    "gitCommit": "946fcce07b6dcd0331c8cc609192aeff5e1924f8",
-    "releaseTag": "n9.0.2",
-    "signedTagObject": "ce8f11b9fac4cd7ccfb41ca7c01bc17f5cda8cc3",
-    "archiveRoot": "FFmpeg-946fcce07b6dcd0331c8cc609192aeff5e1924f8"
+    "url": "https://github.com/FFmpeg/FFmpeg/archive/74e4393595cf2b5857f0da925c4e0dd74ea306e5.tar.gz",
+    "sha256": "4ae3618b0d38a14bb8f86a6b90de63c4b6b55d4de8e812a4900d07d2188b54de",
+    "gitCommit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "releaseTag": "n9.1",
+    "signedTagObject": "9d106a4c5a139fac2a62c349817017191217a9d8",
+    "archiveRoot": "FFmpeg-74e4393595cf2b5857f0da925c4e0dd74ea306e5"
   },
-  "patches": [
-    {
-      "cve": "CVE-2026-107696",
-      "commit": "f5d4fd186c68913240c4f6e9cda98443e1518b34",
-      "url": "https://code.ffmpeg.org/FFmpeg/FFmpeg/commit/f5d4fd186c68913240c4f6e9cda98443e1518b34.patch",
-      "file": "patches/ffmpeg-CVE-2026-107696.patch",
-      "sha256": "3988f39c86d88554272d0a89745a8ab6cdaff4360c162a6a4e80db5c855b2971",
-      "patchedFiles": [
-        {
-          "path": "libavformat/rtsp.c",
-          "sha256": "9e181b7cea30a6fbbd9c1bfa4f63ec2c9834001f9804edffb6d2b01984747145"
-        }
-      ]
-    }
-  ],
+  "patches": [],
   "configure": [
     "--prefix=/opt/ffmpeg",
     "--disable-autodetect",
@@ -51,6 +37,35 @@
     "--enable-filter=aresample,aformat,anull,atrim,asetpts",
     "--enable-pic",
     "--extra-cflags=-fstack-protector-strong -D_FORTIFY_SOURCE=2",
-    "--extra-ldflags=-Wl,-z,relro,-z,now"
-  ]
+    "--extra-ldflags=-Wl,-z,relro,-z,now",
+    "--disable-vaapi",
+    "--disable-vdpau",
+    "--disable-dxva2",
+    "--disable-d3d11va",
+    "--disable-d3d12va",
+    "--disable-vulkan",
+    "--disable-liblcevc-dec"
+  ],
+  "excludedComponents": {
+    "CVE-2026-125202": [
+      "CONFIG_VAAPI"
+    ],
+    "CVE-2026-125219": [
+      "CONFIG_VDPAU"
+    ],
+    "CVE-2026-125239": [
+      "CONFIG_DXVA2",
+      "CONFIG_D3D11VA",
+      "CONFIG_D3D12VA"
+    ],
+    "CVE-2026-125248": [
+      "CONFIG_VULKAN"
+    ],
+    "CVE-2026-125249": [
+      "CONFIG_VULKAN"
+    ],
+    "CVE-2026-125262": [
+      "CONFIG_LIBLCEVC_DEC"
+    ]
+  }
 }
