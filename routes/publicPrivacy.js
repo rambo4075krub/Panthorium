@@ -17,7 +17,7 @@ function createPublicPrivacyRouter() {
   const router = express.Router();
   for (const [paths,deletion] of [[['/privacy','/privacy/'],false],[['/account-deletion','/account-deletion/'],true]]) {
     router.get(paths,(req,res) => {
-      res.set('Cache-Control','no-store');
+      res.set('Cache-Control','no-store, no-transform');
       res.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
       res.type('html').send(renderPrivacyPage(deletion));
     });
