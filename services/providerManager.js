@@ -228,6 +228,7 @@ class ProviderManager {
   }
   async vertexAccessToken() {
     require('./aiModePolicy').assertCloudAiAllowed();
+    if (process.env.PANTHORIUM_GEMINI_EXTENDED === '1') throw new Error('vertex_ai_disabled');
     // Direct access token override for local testing or CI outside Cloud Run
     if (process.env.VERTEX_ACCESS_TOKEN) return process.env.VERTEX_ACCESS_TOKEN;
     // Cloud Run's metadata server supplies short-lived Application Default
