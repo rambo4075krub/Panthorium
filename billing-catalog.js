@@ -29,7 +29,7 @@
   const serviceDescription = 'Panthorium คือบริการผู้ช่วย AI ผ่านเว็บไซต์และแอป สำหรับถามตอบ สรุปข้อมูล ช่วยร่างข้อความ และสั่งงานเครื่องมือที่เปิดใช้งาน โดยพิมพ์ข้อความหรือพูดผ่านไมโครโฟน แล้วรับคำตอบเป็นข้อความหรือเสียง';
   const usageExplanation = 'Sentinel AI ใช้เครดิตร่วมสำหรับข้อความ เสียง การคิด บริบท ผลเครื่องมือ และภาพหรือวิดีโอที่ส่งเข้าตามแพ็กเกจของบัญชี เมื่อเครดิตไม่พอ ต้องรอรอบสิทธิ์ใหม่หรือเพิ่มเครดิตก่อนใช้งานต่อ ข้อความที่ส่งให้ AI รวมคำถาม คำสั่ง และบริบทที่จำเป็น โทเคนเป็นหน่วยข้อมูลที่ใช้ประมวลผล ไม่ใช่จำนวนข้อความหรือจำนวนคำตายตัว โควต้านี้ไม่ใช่แพ็กเกจ SMS ค่าโทรศัพท์ หรือการส่งข้อความโฆษณา';
   const conversionDetails = Object.freeze(['ข้อความและผลเครื่องมือที่ส่งให้ AI 1 โทเคน = 1 เครดิต', 'คำตอบข้อความและการคิดของ AI 1 โทเคน = 5 เครดิต', 'เสียงเข้า 1 โทเคน = 4 เครดิต · เสียงออก 1 โทเคน = 14 เครดิต', 'ภาพและวิดีโอที่ส่งให้ AI 1 โทเคน = 2 เครดิต', 'รวมบริบทที่ประมวลผลซ้ำตามยอดรายงานจริง ไม่ใช่เฉพาะคำถามล่าสุด', 'เมื่อผู้ให้บริการไม่แจกแจงชนิดของโทเคน ใช้อัตราเผื่อขาเข้า 4 / ขาออก 14 เครดิตต่อโทเคน ส่วนข้อความถอดเสียงที่ไม่มีจำนวนโทเคนใช้จำนวนไบต์ UTF-8 เป็นเพดานประมาณการ และแยกบันทึกจากยอดที่วัดได้']);
-  const refundSummary = 'ไม่มีหักเงินต่ออายุอัตโนมัติ หากชำระซ้ำ ไม่ได้รับสิทธิ์ หรือบริการมีปัญหา ติดต่อ account@panthorium.net พร้อมเลขคำสั่งซื้อเพื่อขอยกเลิกหรือคืนเงิน ผู้ให้บริการตรวจสอบรายการและสิทธิ์ตามกฎหมายก่อนแจ้งผล ไม่จำกัดสิทธิ์ผู้บริโภคตามกฎหมาย';
+  const refundSummary = "แพ็กเกจและโควต้าที่ชำระแล้วไม่รับคืนเงินตามความสมัครใจ เช่น เปลี่ยนใจ ไม่ได้ใช้งาน ใช้ไม่หมด หรือหยุดใช้ก่อนครบกำหนด ไม่มีการหักเงินต่ออายุอัตโนมัติ เงื่อนไขนี้ไม่ตัดสิทธิตามกฎหมายหรือข้อกำหนดของผู้ให้บริการชำระเงินและร้านค้าแอป หากชำระซ้ำ ยอดผิด ไม่ได้รับสิทธิ์ หรือสงสัยรายการที่ไม่ได้อนุญาต ให้ติดต่อ account@panthorium.net พร้อมเลขคำสั่งซื้อเพื่อตรวจสอบและแก้ไข";
   const products = [];
   function add(id, name, category, price, details, term, extra = {}) {
     products.push(Object.freeze({ id, name, category, price, amountSatang: price * 100, currency: 'THB', details: Object.freeze(details), term, ...extra }));
@@ -56,10 +56,10 @@
     `พื้นที่เพิ่ม ${size} GiB`, `ดาวน์โหลดเพิ่ม ${download} GiB/รอบ`, 'ไม่เพิ่มโควต้า AI · เฉพาะสมาชิก Life ขึ้นไป'
   ], 'ต่ออายุรายเดือน · การซื้อกลางรอบต้องแจ้งยอดก่อนชำระ', { kind: 'subscription', paidMembershipRequired: true, quotas:{storageBytes:size*1024**3,downloadBytes:download*1024**3} }));
   add('download-10', 'Download 10', 'storage', 99, ['ดาวน์โหลดเพิ่ม 10 GiB', 'ไม่เพิ่มพื้นที่หรือโควต้า AI', 'เฉพาะสมาชิก Life ขึ้นไป'], 'ซื้อครั้งเดียว · อายุ 30 วันนับจากชำระ', { kind: 'one-time', paidMembershipRequired: true, quotas:{downloadBytes:10*1024**3} });
-  // Bangkok-local, end-exclusive: restores the original plan on Dec 1 without a scheduled job.
+  // The Bangkok cutoff is exclusive for package cards, offers and entitlement checks.
   const freeTokenPromotion = Object.freeze({
     id: 'free-tokens-20261018', startsAt: '2026-10-18T00:00:00+07:00',
-    endsAt: '2026-12-01T00:00:00+07:00', timezone: 'Asia/Bangkok',
+    endsAt: '2026-11-29T14:00:00+07:00', timezone: 'Asia/Bangkok',
     unlimited: Object.freeze(['aiCredits', ...aiKeys])
   });
   const promotionAt = (now = Date.now()) => Number(now) >= Date.parse(freeTokenPromotion.startsAt) && Number(now) < Date.parse(freeTokenPromotion.endsAt) ? freeTokenPromotion : null;
@@ -71,8 +71,11 @@
     }
     return state.unlimited?.includes(key) || Number(state.remaining?.[key]) > 0;
   };
+  const promotionEndLabel = new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'long', timeStyle: 'short', timeZone: freeTokenPromotion.timezone
+  }).format(Date.parse(freeTokenPromotion.endsAt));
   const displayDetails = (product, now = Date.now()) => product.id === 'free' && promotionAt(now)
-    ? product.details.map(detail => detail.startsWith('เครดิต Sentinel AI รวม') ? 'เครดิต Sentinel AI รวมไม่จำกัด ทั้งเสียงและข้อความในช่วงโปรโมชัน' : detail).concat('โปรโมชัน 18 ต.ค.–30 พ.ย. 2026 (เวลาไทย) · กลับโควต้าปกติ 1 ธ.ค. 2026')
+    ? product.details.map(detail => detail.startsWith('เครดิต Sentinel AI รวม') ? 'เครดิต Sentinel AI รวมไม่จำกัด ทั้งเสียงและข้อความในช่วงโปรโมชัน' : detail).concat('โปรโมชันสิ้นสุด ' + promotionEndLabel + ' น. (เวลาไทย) จากนั้นใช้โควต้าปกติของ Free')
     : product.details;
-  return Object.freeze({ version: '2026-11-05', aiRates, aiKeys, quotaPolicy, creditCost, creditBalance, serviceDescription, usageExplanation, conversionDetails, refundSummary, promotionAt, hasQuota, displayDetails, taxStatus: 'individual-not-vat-registered', products: Object.freeze(products), get: id => products.find(item => item.id === id) || null });
+  return Object.freeze({ version: '2026-11-29', aiRates, aiKeys, quotaPolicy, creditCost, creditBalance, serviceDescription, usageExplanation, conversionDetails, refundSummary, promotionAt, hasQuota, displayDetails, taxStatus: 'individual-not-vat-registered', products: Object.freeze(products), get: id => products.find(item => item.id === id) || null });
 });
