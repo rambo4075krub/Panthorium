@@ -327,6 +327,7 @@
       main.scrollTop = 0;
       main.focus();
     }
+    root.addEventListener('panthorium:promotion-ended', render);
     root.addEventListener('panthorium:billing-reset', () => {playReady=false;playOffers=new Map();render();loadPlay();});
     render();
     loadPlay();
@@ -361,6 +362,20 @@
       <main data-content tabindex="-1"></main>
       <div data-status role="status" aria-live="polite"></div>
     </section>`;
+  }
+  // Refresh open plan cards and the balance at the cutoff without interrupting checkout.
+  const promotion = catalog.promotionAt();
+  if (promotion) {
+    const refreshAtEnd = () => {
+      const delay = Date.parse(promotion.endsAt) - Date.now();
+      if (delay > 0) {
+        window.setTimeout(refreshAtEnd, Math.min(delay, 2147483647));
+        return;
+      }
+      const root = document.querySelector('[data-billing-root]');
+      if (root?.querySelector('[data-tabs]:not([hidden])')) root.dispatchEvent(new Event('panthorium:promotion-ended'));
+    };
+    refreshAtEnd();
   }
   window.PanthoriumBilling = Object.freeze({ open });
   window.addEventListener('panthorium:auth-changed', () => {

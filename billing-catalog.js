@@ -61,10 +61,10 @@
     quotas: {storageBytes:size*1024**3,downloadBytes:download*1024**3}
   }));
   add('download-10', 'Download 10', 'storage', 99, ['ดาวน์โหลดเพิ่ม 10 GiB', 'ไม่เพิ่มพื้นที่หรือโควต้า AI', 'เฉพาะสมาชิก Life ขึ้นไป'], 'ซื้อครั้งเดียว · อายุ 30 วันนับจากชำระ', { kind: 'one-time', paidMembershipRequired: true, quotas:{downloadBytes:10*1024**3} });
-  // Bangkok-local, end-exclusive: restores the original plan on Dec 1 without a scheduled job.
+  // The Bangkok cutoff is exclusive for package cards, offers and entitlement checks.
   const freeTokenPromotion = Object.freeze({
     id: 'free-tokens-20261018', startsAt: '2026-10-18T00:00:00+07:00',
-    endsAt: '2026-12-01T00:00:00+07:00', timezone: 'Asia/Bangkok',
+    endsAt: '2026-11-29T14:00:00+07:00', timezone: 'Asia/Bangkok',
     unlimited: Object.freeze(['aiCredits', ...aiKeys])
   });
   const promotionAt = (now = Date.now()) => Number(now) >= Date.parse(freeTokenPromotion.startsAt) && Number(now) < Date.parse(freeTokenPromotion.endsAt) ? freeTokenPromotion : null;
@@ -76,8 +76,11 @@
     }
     return state.unlimited?.includes(key) || Number(state.remaining?.[key]) > 0;
   };
+  const promotionEndLabel = new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'long', timeStyle: 'short', timeZone: freeTokenPromotion.timezone
+  }).format(Date.parse(freeTokenPromotion.endsAt));
   const displayDetails = (product, now = Date.now()) => product.id === 'free' && promotionAt(now)
-    ? product.details.filter(detail=>!detail.startsWith('หรือคำตอบและการคิดอย่างเดียว')).map(detail => detail.startsWith('ข้อความเข้าอย่างเดียวสูงสุด') ? 'โควต้า Sentinel AI ไม่จำกัด ทั้งเสียงและข้อความในช่วงโปรโมชัน' : detail).concat('โปรโมชัน 18 ต.ค.–30 พ.ย. 2026 (เวลาไทย) · กลับโควต้าปกติ 1 ธ.ค. 2026')
+    ? product.details.filter(detail=>!detail.startsWith('หรือคำตอบและการคิดอย่างเดียว')).map(detail => detail.startsWith('ข้อความเข้าอย่างเดียวสูงสุด') ? 'โควต้า Sentinel AI ไม่จำกัด ทั้งเสียงและข้อความในช่วงโปรโมชัน' : detail).concat('โปรโมชันสิ้นสุด ' + promotionEndLabel + ' น. (เวลาไทย) จากนั้นใช้โควต้าปกติของ Free')
     : product.details;
-  return Object.freeze({ version: '2026-11-21', aiRates, aiKeys, quotaPolicy, creditCost, creditBalance, serviceDescription, usageExplanation, conversionDetails, refundSummary, promotionAt, hasQuota, displayDetails, taxStatus: 'individual-not-vat-registered', products: Object.freeze(products), get: id => products.find(item => item.id === id) || null });
+  return Object.freeze({ version: '2026-11-29', aiRates, aiKeys, quotaPolicy, creditCost, creditBalance, serviceDescription, usageExplanation, conversionDetails, refundSummary, promotionAt, hasQuota, displayDetails, taxStatus: 'individual-not-vat-registered', products: Object.freeze(products), get: id => products.find(item => item.id === id) || null });
 });

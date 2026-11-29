@@ -42,7 +42,8 @@ async function suite(pool) {
   history=await social.read({user:newUser,recordId:room.id});
   assert.equal(history.items.filter(r=>r.officialBot).length,1);
   assert.equal(offer("storage-20","activation"),null);
-  assert.equal(offer("free-tokens-20261018","activation",Date.parse("2026-12-01T00:00:00+07:00")),null);
+  assert(offer("free-tokens-20261018","activation",Date.parse("2026-11-29T13:59:59.999+07:00")));
+  assert.equal(offer("free-tokens-20261018","activation",Date.parse("2026-11-29T14:00:00+07:00")),null);
   assert(!botAnswer("plans").includes("นัดแนะนำ"));
   let calls=0;
   const runner={available:()=>true,stop(){},async generate(input){calls++; assert.deepEqual(Object.keys(input).sort(),["activity","products"]); assert(!JSON.stringify(input).includes("@"));return {product:"free",objective:"activation",experiment:"ทดสอบการเริ่มใช้งาน"};}};
