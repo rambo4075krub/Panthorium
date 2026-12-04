@@ -235,6 +235,7 @@ function createGeminiLiveWebSocketGateway({
         release();
       }, startupTimeoutMs);
       startupTimer.unref?.();
+      let startupPhase='credit_reservation';
       try {
         if (capacityGate) {
           capacityRelease = await capacityGate.acquire({ userId, signal:capacityAbort.signal });
@@ -273,13 +274,13 @@ function createGeminiLiveWebSocketGateway({
           if(!quotaMeter)throw new Error('metered_account_required');
           const state=await entitlements.state(userId);
           if(state.plan==='free'&&!state.unlimited?.includes('aiCredits')){sessionInstruction=require('./extendedQuotaMeter').compactFreeInstruction;tools=[];}
-          budget=await quotaMeter.start({systemInstruction:sessionInstruction,tools});
+          startupPhase='credit_reservation'; budget=await quotaMeter.start({systemInstruction:sessionInstruction,tools});
           budgetTimer=setTimeout(()=>{if(client.readyState<2)client.close(1000,'live_session_budget_window');release();},180000);budgetTimer.unref?.();
         }
-        upstream = await connectLive({ ...budget, projectId, location, signal:capacityAbort.signal, systemInstruction: sessionInstruction, tools, transcription: process.env.PANTHORIUM_AI_MODE === "gemini-live-only" || voiceApprovalEnabled,
+        startupPhase='provider_handshake'; upstream = await connectLive({ ...budget, projectId, location, signal:capacityAbort.signal, systemInstruction: sessionInstruction, tools, transcription: process.env.PANTHORIUM_AI_MODE === "gemini-live-only" || voiceApprovalEnabled,
           sessionResumption: resumeAllowed ? { handle: resumeHandle } : null, contextCompression });
       } catch (error) {
-        console.warn("[Gemini Live] upstream connection failed", String(error?.message || error).slice(0, 160));
+        const message=String(error?.message || error).slice(0,160); const localQuota=message==='quota_exceeded' && startupPhase!=='provider_handshake'; console.warn(localQuota?"[Gemini Live] Panthorium credit reservation rejected":"[Gemini Live] upstream connection failed",JSON.stringify({phase:startupPhase,message,status:error?.status||error?.statusCode||null,code:error?.code||null}));
         client.close(/quota_exceeded/.test(String(error?.message)) ? 4402 : 1011, `live_upstream_unavailable:${safeCloseDetail(error?.message)}`.slice(0, 123));
         release();
         return;
