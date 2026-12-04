@@ -235,6 +235,7 @@ function createGeminiLiveWebSocketGateway({
         release();
       }, startupTimeoutMs);
       startupTimer.unref?.();
+      let startupPhase='credit_reservation';
       try {
         if (capacityGate) {
           capacityRelease = await capacityGate.acquire({ userId, signal:capacityAbort.signal });
@@ -268,7 +269,6 @@ function createGeminiLiveWebSocketGateway({
         const publicWebInstruction = tools.some(tool => tool.name === 'panthorium_web_search') ? PUBLIC_WEB_GUIDANCE : '';
         const notificationInstruction = tools.some(tool => tool.name === 'panthorium_notifications_read') ? NOTIFICATION_GUIDANCE : '';
         let sessionInstruction = systemInstruction + '\nIdentify the assistant as Sentinel AI. Do not use internal model names as the service name or advertise free local inference to general users. Answer data-processor questions truthfully using the privacy policy.' + (tools.some(tool => tool.name === 'panthorium_mailbox_read') ? MAILBOX_GUIDANCE : '\nMailbox tools are unavailable in this session. You cannot inspect, read, search, send, or determine whether the user has emails. Never claim the inbox is empty or an email action succeeded. Explain that email access is not available, and offer to open user-mailbox to check connection status; opening that window does not read emails.') + studioInstruction + publicWebInstruction + notificationInstruction + (typeof contextInstruction === 'string' ? '\n' + contextInstruction.slice(0, 16000) : '');
-        let startupPhase='credit_reservation';
         let budget={};
         if(extended){
           if(!quotaMeter)throw new Error('metered_account_required');
