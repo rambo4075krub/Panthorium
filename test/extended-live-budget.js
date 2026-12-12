@@ -24,16 +24,27 @@ async function main(){
   await assert.rejects(require('../services/vertexProvider').callVertex(), /vertex_ai_disabled/);
 
   const usage=normalizeExtendedUsage(report);assert.equal(usage.unclassifiedInputTokens,111);assert.equal(pricedUsage(usage).credits,4715);
-  const acc=new ExtendedUsageAccumulator();acc.add({usageMetadata:report});acc.add({usageMetadata:report});let x=acc.add({serverContent:idle});assert.equal(pricedUsage(x.usage).credits,4715,'repeat snapshot within an utterance is not added');
-  acc.add({usageMetadata:report});x=acc.add({serverContent:idle});assert.equal(pricedUsage(x.usage).credits,9430,'new utterance rebills context, including an identical prompt');
+  const cumulative={promptTokenCount:5894,responseTokenCount:52,totalTokenCount:5946,
+    promptTokensDetails:[{modality:'TEXT',tokenCount:5228},{modality:'AUDIO',tokenCount:444}],
+    responseTokensDetails:[{modality:'AUDIO',tokenCount:52}],thoughtsTokenCount:162};
+  const acc=new ExtendedUsageAccumulator();acc.add({usageMetadata:report});acc.add({usageMetadata:report});let x=acc.add({serverContent:idle});assert.equal(pricedUsage(x.usage).credits,4715,'repeated session snapshots are not billed twice');
+  acc.add({usageMetadata:cumulative});x=acc.add({serverContent:idle});assert.equal(pricedUsage(x.usage).credits,9430,'a cumulative session snapshot bills only its additional usage');
   const tool=new ExtendedUsageAccumulator();tool.add({usageMetadata:report,serverContent:{turnComplete:true,interactionStatus:'IN_PROGRESS'}});
-  x=tool.add({usageMetadata:{promptTokenCount:6172,responseTokenCount:23,totalTokenCount:6834,promptTokensDetails:[{modality:'TEXT',tokenCount:5770},{modality:'AUDIO',tokenCount:269}],responseTokensDetails:[{modality:'TEXT',tokenCount:23}],thoughtsTokenCount:639},serverContent:idle});
+  const cumulativeTool={promptTokenCount:9119,responseTokenCount:49,totalTokenCount:9168,
+    promptTokensDetails:[{modality:'TEXT',tokenCount:8384},{modality:'AUDIO',tokenCount:491}],
+    responseTokensDetails:[{modality:'AUDIO',tokenCount:26},{modality:'TEXT',tokenCount:23}],thoughtsTokenCount:720};
+  x=tool.add({usageMetadata:cumulativeTool,serverContent:idle});
   assert(x.idle);assert.equal(x.usage.thinkingTokens,720);assert.equal(x.usage.audioOutputTokens,26);assert.equal(x.usage.textOutputTokens,23);
+  const delayed=new ExtendedUsageAccumulator();x=delayed.add({serverContent:idle});assert(x.complete&&x.idle,'completion without same-frame usage is valid');
+  x=delayed.add({usageMetadata:report});assert.equal(pricedUsage(x.usage).credits,4715,'usage may arrive in a later server message');
+  const noUsage=new ExtendedUsageAccumulator();x=noUsage.add({serverContent:idle});assert(x.idle,'missing usage metadata must not suppress the completed response');
   assert.throws(()=>normalizeExtendedUsage({...report,totalTokenCount:1}),/inconsistent/);
   assert.throws(()=>normalizeExtendedUsage({promptTokensDetails:[{modality:'UNKNOWN',tokenCount:3}]}),/unpriced/);
   const transcript=new ExtendedUsageAccumulator();transcript.add({serverContent:{outputTranscription:{text:'hello'}}});transcript.add({usageMetadata:{promptTokenCount:0,responseTokenCount:2,responseTokensDetails:[{modality:'TEXT',tokenCount:2}]}});x=transcript.add({serverContent:idle});assert.equal(x.usage.estimatedTranscriptionTokens,3,'only missing transcript tokens use the explicit upper-bound policy');
   const mem=memoryBudget(5000),meter=new ExtendedQuotaMeter({userId:'test',...mem});const config=await meter.start({systemInstruction:'Sentinel'});assert.equal(config.maxOutputTokens,128);assert(mem.state().held>0);
-  await meter.input({clientContent:{turns:[{parts:[{text:'hi'}]}],turnComplete:true}});await meter.output({usageMetadata:report,serverContent:idle});await meter.close();assert.equal(mem.state().actual,4715);assert(mem.state().final);
+  await meter.input({clientContent:{turns:[{parts:[{text:'hi'}]}],turnComplete:true}});
+  await meter.output({serverContent:idle});assert.equal(mem.state().actual,0,'do not settle without provider usage evidence');
+  await meter.output({usageMetadata:report});await meter.close();assert.equal(mem.state().actual,4715);assert(mem.state().final);
   const failed=memoryBudget(),partial=new ExtendedQuotaMeter({userId:'test',...failed});await partial.start();await partial.input({realtimeInput:{text:'hello'}});await partial.close();assert.equal(failed.state().final,false,'unknown transport cost is not refunded automatically');
   const target=resolveLiveTarget();assert.equal(target.model,'models/gemini-3.8-live-extended-thinking');
   const setup=createSetupMessage({model:target.model,tools:[{name:'test'}],maxOutputTokens:256});assert.equal(setup.setup.tools[0].function_declarations[0].behavior,'NON_BLOCKING');assert.equal(setup.setup.generation_config.thinking_config.thinking_level,'MEDIUM');
