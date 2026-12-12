@@ -65,7 +65,7 @@ async function main() {
   sockets[0].frame(audio); assert.equal(starts, 1, 'late output is suppressed after explicit stop');
   sockets[0].frame({ serverContent: { inputTranscription: { text: 'คำถามใหม่' } } });
   for (let i = 0; i < 12; i++) sockets[0].frame(audio);
-  assert(starts <= 9, 'playback cannot queue more than four seconds');
+  assert.equal(starts, 13, 'all six seconds of burst-delivered audio remain playable below the 60-second safety bound');
   const firstFrameCount = sockets[0].sent.length;
   sockets[0].disconnected();
   await new Promise(resolve => setTimeout(resolve, 550)); await tick();
