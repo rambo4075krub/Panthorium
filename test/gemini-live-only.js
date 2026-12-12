@@ -91,6 +91,13 @@ async function main() {
   assert.equal(document.querySelector('.msg.user').textContent,'สวัสดี');
   assert.equal(document.querySelector('.msg.ai').textContent,'ยินดีช่วยครับ');
   assert.equal(outputPlayed,1);assert(events.includes('cancel-tts'));assert(events.includes('panthorium:live-start'));
+  // Provider audio may arrive in bursts. Four 2.5-second PCM chunks must
+  // all be scheduled (10 seconds total), not dropped by the former 4s guard.
+  const longAudioChunk = Buffer.alloc(24000 * 2 * 2.5).toString('base64');
+  for (let index = 0; index < 4; index += 1) {
+    Socket.latest.onmessage({data:JSON.stringify({serverContent:{modelTurn:{parts:[{inlineData:{data:longAudioChunk}}]}}})});
+  }
+  assert.equal(outputPlayed,5,'10 seconds of burst-delivered audio should all be scheduled for playback');
   await window.PanthoriumLiveVoice.toggle();assert.equal(trackStopped,true);assert.equal(window.PanthoriumLiveVoice.isActive(),false);assert.equal(button.getAttribute('aria-pressed'),'false');assert.equal(button.textContent,'🎤');assert.equal(desktopButton.getAttribute('aria-pressed'),'false');
   let resolvePermission;
   getMicrophone = () => new Promise(resolve => { resolvePermission = resolve; });
