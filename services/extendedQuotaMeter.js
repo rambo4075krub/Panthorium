@@ -57,9 +57,17 @@ class ExtendedQuotaMeter{
   }
   async output(frame){
     const event=this.acc.add(frame);this.observed=event.usage;
-    if(frame.usageMetadata||frame.usage_metadata)this.receivedUsage=true;
-    if(frame.usageMetadata||frame.usage_metadata||event.complete)await this.reservations.settle(this.userId,this.id,this.observed);
-    if(event.complete){const u=frame.usageMetadata||frame.usage_metadata;if(u){const measured=require('./extendedUsage').normalizeExtendedUsage(u);const prompt=Object.fromEntries(Object.entries(measured).filter(([key])=>/InputTokens$/.test(key)));this.context=Math.max(this.context,pricedUsage(prompt).credits+(measured.audioOutputTokens||0)*4+(measured.textOutputTokens||0));}}
+    const usage=frame.usageMetadata||frame.usage_metadata;
+    // Completion and usage are separate Gemini Live server-message types.
+    // Never drop an answer just because its cumulative usage snapshot arrives
+    // in the following frame. Settle only when actual usage evidence arrives.
+    if(usage){
+      this.receivedUsage=true;
+      await this.reservations.settle(this.userId,this.id,this.observed);
+      const measured=require('./extendedUsage').normalizeExtendedUsage(usage);
+      const prompt=Object.fromEntries(Object.entries(measured).filter(([key])=>/InputTokens$/.test(key)));
+      this.context=Math.max(this.context,pricedUsage(prompt).credits+(measured.audioOutputTokens||0)*4+(measured.textOutputTokens||0));
+    }
     if(event.idle){this.idle=true;this.rounds=0;}
     const c=frame.serverContent||frame.server_content;
     if(c?.interactionStatus==='IN_PROGRESS'||c?.interaction_status==='IN_PROGRESS')this.idle=false;
