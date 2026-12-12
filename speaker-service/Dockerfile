@@ -11,9 +11,9 @@ RUN curl --fail --location --retry 3 --max-time 120 https://raw.githubuserconten
  && chmod 0755 /usr/local/bin/chisel-wrapper
 RUN git init /build/chisel-release \
  && git -C /build/chisel-release remote add origin https://github.com/canonical/chisel-releases.git \
- && git -C /build/chisel-release fetch --depth 1 origin f2600d3aa90123db6d44bb1441a99afc8b5847d9 \
- && git -C /build/chisel-release checkout --detach f2600d3aa90123db6d44bb1441a99afc8b5847d9 \
- && test "$(git -C /build/chisel-release rev-parse HEAD)" = f2600d3aa90123db6d44bb1441a99afc8b5847d9
+ && git -C /build/chisel-release fetch --depth 1 origin c4cf1e9df3801c8df1e5714f386a599e0e50cb20 \
+ && git -C /build/chisel-release checkout --detach c4cf1e9df3801c8df1e5714f386a599e0e50cb20 \
+ && test "$(git -C /build/chisel-release rev-parse HEAD)" = c4cf1e9df3801c8df1e5714f386a599e0e50cb20
 RUN mkdir -p /rootfs/var/lib/dpkg \
  && chisel-wrapper --generate-dpkg-status /rootfs/var/lib/dpkg/status -- \
       --arch amd64 --release /build/chisel-release --root /rootfs \

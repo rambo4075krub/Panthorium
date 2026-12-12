@@ -16,8 +16,11 @@ class ExtendedQuotaMeter{
     this.free=state.plan==='free'&&!state.unlimited?.includes('aiCredits');
     this.maximum=state.unlimited?.includes('aiCredits')?Number.MAX_SAFE_INTEGER:Number(state.remaining.aiCredits);
     if(!this.maximum)throw quota();
-    this.maxOutputTokens=Math.min(this.free?128:1536,Math.max(32,Number(maxOutputTokens)||1024));
-    this.context=(this.free?3000:3500)+bytes(systemInstruction)+bytes(tools);
+    // Free users receive a bounded but usable voice turn. The former 3,000-credit
+    // context floor plus 128-token output reserve consumed almost the whole 5,000
+    // credit allowance before the first audio frame could be sent.
+    this.maxOutputTokens=Math.min(this.free?64:1536,Math.max(32,Number(maxOutputTokens)||1024));
+    this.context=(this.free?3550:3500)+bytes(systemInstruction)+bytes(tools);
     this.maxContext=this.free?4096:96000;
     if(this.context>this.maxContext)throw quota();
     const minimum=this.context+this.maxOutputTokens*14;
@@ -30,8 +33,11 @@ class ExtendedQuotaMeter{
     if(target<=this.held)return;
     const state=await this.entitlements.state(this.userId);
     const available=state.unlimited?.includes('aiCredits')?Number.MAX_SAFE_INTEGER:Number(state.remaining.aiCredits);
-    const extra=Math.min(Math.max(target-this.held,8192),available);
-    if(extra<target-this.held)throw quota();
+    // Reserve only the additional budget actually required. An 8,192-credit
+    // minimum batch previously drained every Free account's entire 5,000-credit
+    // balance on session startup, leaving no credits for incoming audio.
+    const extra=target-this.held;
+    if(extra>available)throw quota();
     this.held+=extra;
     try{await this.reservations.reserve(this.userId,this.id,this.held);}catch(e){this.held-=extra;throw e;}
   }
@@ -64,12 +70,20 @@ class ExtendedQuotaMeter{
     const c=frame.serverContent||frame.server_content;
     if(c?.interactionStatus==='IN_PROGRESS'||c?.interaction_status==='IN_PROGRESS')this.idle=false;
   }
+  snapshot(){
+    let usageCredits=null;
+    if(this.receivedUsage){try{usageCredits=pricedUsage(this.observed).credits;}catch{}}
+    return {heldCredits:this.held,dispatched:this.dispatched,receivedUsage:this.receivedUsage,idle:this.idle,
+      rounds:this.rounds,usageCredits};
+  }
   async close(){
     if(this.closed)return;this.closed=true;
     if(!this.held)return;
-    // A transport failure without final evidence keeps its durable hold. Never
-    // auto-refund an unknown provider charge on timeout or process restart.
-    if((this.idle&&this.receivedUsage)||!this.dispatched){await this.reservations.settle(this.userId,this.id,this.observed,{final:true});await this.entitlements.state(this.userId);}
+    // Once the provider socket has closed, any usage metadata already received
+    // is a complete billable record even if Gemini omitted its IDLE marker.
+    // Settle that verified amount; retain the durable hold only when no usage
+    // evidence arrived after a request was dispatched.
+    if(this.receivedUsage||!this.dispatched){await this.reservations.settle(this.userId,this.id,this.observed,{final:true});await this.entitlements.state(this.userId);}
   }
 }
 const compactFreeInstruction="You are Sentinel AI. Reply in under ten words in the user's language. No tools.";
