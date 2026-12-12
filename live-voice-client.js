@@ -46,7 +46,10 @@
     catch { return ''; }
   }
   const MAX_INPUT_BUFFER_BYTES = 64 * 1024;
-  const MAX_PLAYBACK_SECONDS = 4;
+  // Live audio can arrive in WebSocket bursts faster than real-time playback.
+  // A 4-second ceiling truncates ordinary multi-chunk replies; retain a finite
+  // 60-second safety bound so complete spoken answers can finish playing.
+  const MAX_PLAYBACK_SECONDS = 60;
   const MAX_AUDIO_FRAME_BYTES = 512 * 1024;
   const cancelled = () => Object.assign(new Error("voice_session_cancelled"), { code: "voice_session_cancelled" });
 
