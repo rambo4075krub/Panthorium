@@ -71,8 +71,10 @@ class ExtendedQuotaMeter{
     if(c?.interactionStatus==='IN_PROGRESS'||c?.interaction_status==='IN_PROGRESS')this.idle=false;
   }
   snapshot(){
+    let usageCredits=null;
+    if(this.receivedUsage){try{usageCredits=pricedUsage(this.observed).credits;}catch{}}
     return {heldCredits:this.held,dispatched:this.dispatched,receivedUsage:this.receivedUsage,idle:this.idle,
-      rounds:this.rounds,usageCredits:this.receivedUsage?pricedUsage(this.observed).credits:null};
+      rounds:this.rounds,usageCredits};
   }
   async close(){
     if(this.closed)return;this.closed=true;
