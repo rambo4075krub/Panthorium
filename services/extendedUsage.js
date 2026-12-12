@@ -39,20 +39,28 @@ function pricedUsage(usage){
   const cost=usageCost(normal);return {credits:count(cost.credits+extraCredits),nanoUsd:count(cost.nanoUsd+extraNanoUsd)};
 }
 class ExtendedUsageAccumulator{
-  constructor(){this.totals={};this.current={};this.sawUsage=false;this.transcriptBytes=0;this.generation=0;}
+  constructor(){this.snapshot={};this.transcriptBytes=0;this.generation=0;}
   add(frame){
     const usage=frame.usageMetadata||frame.usage_metadata;
-    if(usage){const next=normalizeExtendedUsage(usage);for(const [key,n]of Object.entries(next))this.current[key]=Math.max(this.current[key]||0,n);this.sawUsage=true;}
+    if(usage){
+      const next=normalizeExtendedUsage(usage);
+      // Gemini Live reports usage cumulatively for the session. Keep the
+      // greatest observed value per counter so repeated snapshots are not
+      // billed twice and a delayed frame can safely update a finished turn.
+      for(const [key,n]of Object.entries(next)){
+        this.snapshot[key]=Math.max(this.snapshot[key]||0,n);
+      }
+    }
     const c=frame.serverContent||frame.server_content||{};
     for(const t of [c.inputTranscription||c.input_transcription,c.outputTranscription||c.output_transcription])if(t?.text)this.transcriptBytes=count(this.transcriptBytes+Buffer.byteLength(t.text,'utf8'));
-    const result={...this.totals};for(const [key,n]of Object.entries(this.current))result[key]=count((result[key]||0)+n);
-    // The provider may omit text transcription tokens from its modality table.
-    // Use a disclosed byte upper bound only for the missing part; never add
-    // the same reported text output a second time.
+    const result={...this.snapshot};
+    // When transcription tokens are not itemized, retain the existing
+    // disclosed UTF-8 byte upper bound without double-counting reported text.
+    result.estimatedTranscriptionTokens=Math.max(this.snapshot.estimatedTranscriptionTokens||0,Math.max(0,this.transcriptBytes-(this.snapshot.textOutputTokens||0)));
     const complete=!!(c.turnComplete||c.turn_complete);
-    result.estimatedTranscriptionTokens=count((this.totals.estimatedTranscriptionTokens||0)+(complete?Math.max(0,this.transcriptBytes-(this.current.textOutputTokens||0)):0));
-    if(complete){if(!this.sawUsage)throw new Error('provider_usage_missing');this.totals=result;this.current={};this.sawUsage=false;this.transcriptBytes=0;this.generation++;}
-    return {usage:result,complete,idle:complete&&(c.interactionStatus||c.interaction_status)==='IDLE',generation:this.generation};
+    if(complete)this.generation++;
+    const status=c.interactionStatus||c.interaction_status||frame.interactionStatus||frame.interaction_status;
+    return {usage:result,complete,idle:complete&&status==='IDLE',generation:this.generation};
   }
 }
 module.exports={normalizeExtendedUsage,pricedUsage,ExtendedUsageAccumulator};
