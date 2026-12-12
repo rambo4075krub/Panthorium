@@ -49,6 +49,13 @@ async function main(){
   assert.equal(free.state().held,startupHold+384,'three seconds of audio reserves only its incremental cost');
   assert(free.state().held<5000,'free credits remain available after startup and audio input');
 
+  const known=memoryBudget(),knownClose=new ExtendedQuotaMeter({userId:'known-close-test',...known});
+  await knownClose.start({systemInstruction:'Sentinel'});await knownClose.input({realtimeInput:{text:'hello'}});
+  await knownClose.output({usageMetadata:report,serverContent:{turnComplete:true,interactionStatus:'IN_PROGRESS'}});
+  assert.equal(known.state().final,false,'intermediate usage evidence remains open until the provider socket closes');
+  assert.equal(knownClose.snapshot().receivedUsage,true);
+  await knownClose.close();assert.equal(known.state().final,true,'verified provider usage settles on disconnect even without an IDLE marker');
+  assert.equal(known.state().actual,4715);
   const failed=memoryBudget(),partial=new ExtendedQuotaMeter({userId:'partial-test',...failed});await partial.start();await partial.input({realtimeInput:{text:'hello'}});await partial.close();assert.equal(failed.state().final,false,'unknown transport cost is not refunded automatically');
   const target=resolveLiveTarget();assert.equal(target.model,'models/gemini-3.8-live-extended-thinking');
   const setup=createSetupMessage({model:target.model,tools:[{name:'test'}],maxOutputTokens:256});assert.equal(setup.setup.tools[0].function_declarations[0].behavior,'NON_BLOCKING');assert.equal(setup.setup.generation_config.thinking_config.thinking_level,'MEDIUM');

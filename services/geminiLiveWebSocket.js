@@ -696,7 +696,7 @@ function createGeminiLiveWebSocketGateway({
       });
       upstream.once("close", (code, reason) => {
         const closeReason = Buffer.isBuffer(reason) ? reason.toString("utf8") : String(reason || "");
-        console.warn("[Gemini Live] upstream closed", JSON.stringify({ code, reason: closeReason.slice(0, 240) }));
+        console.warn("[Gemini Live] upstream closed", JSON.stringify({ code, reason: closeReason.slice(0, 240), ...(extended&&quotaMeter?.snapshot?quotaMeter.snapshot():{}) }));
         if (client.readyState < 2) client.close(1011, `live_upstream_closed:${Number(code) || 0}:${safeCloseDetail(closeReason)}`.slice(0, 123));
         release();
       });

@@ -70,12 +70,18 @@ class ExtendedQuotaMeter{
     const c=frame.serverContent||frame.server_content;
     if(c?.interactionStatus==='IN_PROGRESS'||c?.interaction_status==='IN_PROGRESS')this.idle=false;
   }
+  snapshot(){
+    return {heldCredits:this.held,dispatched:this.dispatched,receivedUsage:this.receivedUsage,idle:this.idle,
+      rounds:this.rounds,usageCredits:this.receivedUsage?pricedUsage(this.observed).credits:null};
+  }
   async close(){
     if(this.closed)return;this.closed=true;
     if(!this.held)return;
-    // A transport failure without final evidence keeps its durable hold. Never
-    // auto-refund an unknown provider charge on timeout or process restart.
-    if((this.idle&&this.receivedUsage)||!this.dispatched){await this.reservations.settle(this.userId,this.id,this.observed,{final:true});await this.entitlements.state(this.userId);}
+    // Once the provider socket has closed, any usage metadata already received
+    // is a complete billable record even if Gemini omitted its IDLE marker.
+    // Settle that verified amount; retain the durable hold only when no usage
+    // evidence arrived after a request was dispatched.
+    if(this.receivedUsage||!this.dispatched){await this.reservations.settle(this.userId,this.id,this.observed,{final:true});await this.entitlements.state(this.userId);}
   }
 }
 const compactFreeInstruction="You are Sentinel AI. Reply in under ten words in the user's language. No tools.";
